@@ -39,6 +39,10 @@ test/fixtures/
 docs/examples.md
 ```
 
+## Limitations
+
+`gitguard` is a lightweight preventive layer for catching common hardcoded keys before committing. It is not a replacement for dedicated secret scanners like Gitleaks or TruffleHog, and it does not scan past git commit history.
+
 ## License
 
 MIT
