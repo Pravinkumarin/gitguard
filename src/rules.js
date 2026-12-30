@@ -2,32 +2,37 @@ const SECRET_RULES = [
   {
     id: 'OPENAI_KEY',
     severity: 'HIGH',
-    pattern: /sk-[a-zA-Z0-9_-]{20,}/g,
+    pattern: /\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}\b/g,
   },
   {
     id: 'GITHUB_TOKEN',
     severity: 'HIGH',
-    pattern: /gh[pousr]_[A-Za-z0-9_]{36,}/g,
+    pattern: /\bgh[pousr]_[A-Za-z0-9]{36,255}\b/g,
   },
   {
     id: 'AWS_KEY',
     severity: 'HIGH',
-    pattern: /AKIA[0-9A-Z]{16}/g,
+    pattern: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
   },
   {
     id: 'GOOGLE_API_KEY',
     severity: 'HIGH',
-    pattern: /AIza[0-9A-Za-z\-_]{35}/g,
+    pattern: /\bAIza[0-9A-Za-z_-]{35}\b/g,
   },
   {
     id: 'PRIVATE_KEY',
     severity: 'CRITICAL',
-    pattern: /-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/g,
+    pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/g,
   },
   {
     id: 'HARDCODED_SECRET',
     severity: 'MEDIUM',
-    pattern: /(api[_-]?key|secret|password|token)\s*[:=]\s*['"`][A-Za-z0-9_\-]{16,}['"`]/gi,
+    pattern: /\b(?:api[_-]?key|secret|password|passwd|token)\b\s*[:=]\s*(['"`])(?!process\.env(?:\.|\[)|\$(?:\{)?[A-Za-z_])([A-Za-z0-9_./+=:@%-]{16,})\1/gi,
+  },
+  {
+    id: 'UNQUOTED_SECRET',
+    severity: 'MEDIUM',
+    pattern: /\b(?:api[_-]?key|secret|password|passwd|token)\b\s*[:=]\s*(?!process\.env(?:\.|\[)|\$(?:\{)?[A-Za-z_])([A-Za-z0-9_./+=:@%-]{16,})(?:\s*(?:[#;]|$))/gi,
   },
 ];
 

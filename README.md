@@ -6,7 +6,7 @@ Built it because I got tired of accidentally staging `.env` values and test keys
 
 ## Setup
 
-Requires Node 18+.
+Requires Node 22+.
 
 ```bash
 git clone https://github.com/Pravinkumarin/gitguard.git
@@ -29,6 +29,12 @@ node /path/to/gitguard/bin/gitguard.js init
 ```
 
 After that, `git commit` checks staged files automatically and stops the commit if something looks like a secret.
+
+Remove the hook with:
+
+```bash
+node /path/to/gitguard/bin/gitguard.js remove
+```
 
 ## Ignoring false positives
 

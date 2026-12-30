@@ -13,7 +13,7 @@
   "author": "Pravin Kumar K",
   "license": "MIT",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "repository": {
     "type": "git",
