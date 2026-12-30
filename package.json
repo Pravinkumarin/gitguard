@@ -1,0 +1,22 @@
+{
+  "name": "gitguard",
+  "version": "1.0.0",
+  "description": "Lightweight pre-commit hook to catch leaked API keys before pushing.",
+  "main": "src/scanner.js",
+  "bin": {
+    "gitguard": "./bin/gitguard.js"
+  },
+  "scripts": {
+    "test": "node --test test/scanner.test.js"
+  },
+  "keywords": ["git", "pre-commit", "secrets", "security", "cli"],
+  "author": "Pravin Kumar K",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Pravinkumarin/gitguard.git"
+  }
+}
