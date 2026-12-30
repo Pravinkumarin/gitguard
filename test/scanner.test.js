@@ -49,7 +49,8 @@ test('catches openai key', () => {
 });
 
 test('catches google api key', () => {
-  const hits = scanContent(`key="${makeGoogleApiKey()}"`, 'b.js');
+  const fakeKey = 'AIza' + 'SyD1234567890abcdefghijklmnopqrstuv';
+  const hits = scanContent(`key="${fakeKey}"`, 'b.js');
   assert.equal(hits.length, 1);
   assert.equal(hits[0].ruleId, 'GOOGLE_API_KEY');
 });
