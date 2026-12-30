@@ -8,6 +8,22 @@ const { scanContent, scanDirectory } = require('../src/scanner');
 
 const CLI_PATH = path.resolve(__dirname, '..', 'bin', 'gitguard.js');
 
+function makeOpenAIKey() {
+  return ['sk', '1234567890abcdefghijklmnop'].join('-');
+}
+
+function makeGoogleApiKey() {
+  return ['AIza', 'SyD1234567890abcdefghijklmnopqrstuv'].join('');
+}
+
+function makeAwsAccessKey() {
+  return ['AKIA', 'IOSFODNN7EXAMPLE'].join('');
+}
+
+function makePrivateKeyHeader() {
+  return ['-----BEGIN', 'RSA PRIVATE', 'KEY-----'].join(' ');
+}
+
 function run(command, args, cwd) {
   return spawnSync(command, args, {
     cwd,
@@ -27,13 +43,13 @@ function removeTempRepo(repo) {
 }
 
 test('catches openai key', () => {
-  const hits = scanContent('const k = "sk-1234567890abcdefghijklmnop";', 'a.js');
+  const hits = scanContent(`const k = "${makeOpenAIKey()}";`, 'a.js');
   assert.equal(hits.length, 1);
   assert.equal(hits[0].ruleId, 'OPENAI_KEY');
 });
 
 test('catches google api key', () => {
-  const hits = scanContent('key="AIzaSyD1234567890abcdefghijklmnopqrstuv"', 'b.js');
+  const hits = scanContent(`key="${makeGoogleApiKey()}"`, 'b.js');
   assert.equal(hits.length, 1);
   assert.equal(hits[0].ruleId, 'GOOGLE_API_KEY');
 });
@@ -44,7 +60,7 @@ test('ignores env var reference', () => {
 });
 
 test('catches AWS access key', () => {
-  const hits = scanContent('const awsKey = "AKIAIOSFODNN7EXAMPLE";', 'aws.js');
+  const hits = scanContent(`const awsKey = "${makeAwsAccessKey()}";`, 'aws.js');
   assert.equal(hits.length, 1);
   assert.equal(hits[0].ruleId, 'AWS_KEY');
 });
@@ -56,7 +72,7 @@ test('catches GitHub token', () => {
 });
 
 test('catches private key header', () => {
-  const hits = scanContent('-----BEGIN RSA PRIVATE KEY-----', 'private.pem');
+  const hits = scanContent(makePrivateKeyHeader(), 'private.pem');
   assert.equal(hits.length, 1);
   assert.equal(hits[0].ruleId, 'PRIVATE_KEY');
 });
@@ -67,7 +83,7 @@ test('ignores a file listed in .gitguardignore', () => {
 
   try {
     fs.writeFileSync(path.join(tempDir, '.gitguardignore'), 'ignored.js\n');
-    fs.writeFileSync(ignoredFile, 'const k = "sk-1234567890abcdefghijklmnop";');
+    fs.writeFileSync(ignoredFile, `const k = "${makeOpenAIKey()}";`);
 
     assert.deepEqual(scanDirectory(tempDir), []);
   } finally {
@@ -76,7 +92,7 @@ test('ignores a file listed in .gitguardignore', () => {
 });
 
 test('scanContent returns safe metadata', () => {
-  const secret = 'sk-1234567890abcdefghijklmnop';
+  const secret = makeOpenAIKey();
   const hits = scanContent(`const k = "${secret}";`, 'safe.js');
 
   assert.deepEqual(hits, [
@@ -108,8 +124,8 @@ test('ignores only exact paths and directory boundaries', () => {
   try {
     fs.mkdirSync(ignoredDir);
     fs.writeFileSync(path.join(tempDir, '.gitguardignore'), 'fixtures/\n');
-    fs.writeFileSync(path.join(ignoredDir, 'secret.js'), 'const k = "sk-1234567890abcdefghijklmnop";');
-    fs.writeFileSync(lookalikeFile, 'const k = "sk-1234567890abcdefghijklmnop";');
+    fs.writeFileSync(path.join(ignoredDir, 'secret.js'), `const k = "${makeOpenAIKey()}";`);
+    fs.writeFileSync(lookalikeFile, `const k = "${makeOpenAIKey()}";`);
 
     const hits = scanDirectory(tempDir);
     assert.equal(hits.length, 1);
@@ -124,7 +140,7 @@ test('scanStaged reads secret-bearing staged content instead of the working tree
 
   try {
     const secretPath = path.join(repo, 'config.js');
-    fs.writeFileSync(secretPath, 'const k = "sk-1234567890abcdefghijklmnop";');
+    fs.writeFileSync(secretPath, `const k = "${makeOpenAIKey()}";`);
     assert.equal(run('git', ['add', 'config.js'], repo).status, 0);
     fs.writeFileSync(secretPath, 'const k = process.env.API_KEY;\n');
 
@@ -140,7 +156,7 @@ test('scanStaged includes renamed files', () => {
 
   try {
     const secretPath = path.join(repo, 'old.js');
-    fs.writeFileSync(secretPath, 'const k = "sk-1234567890abcdefghijklmnop";');
+    fs.writeFileSync(secretPath, `const k = "${makeOpenAIKey()}";`);
     assert.equal(run('git', ['add', 'old.js'], repo).status, 0);
     assert.equal(run('git', ['mv', 'old.js', 'renamed.js'], repo).status, 0);
 
@@ -155,7 +171,7 @@ test('scanStaged skips deleted, binary and oversized files', () => {
   const repo = createTempRepo();
 
   try {
-    fs.writeFileSync(path.join(repo, 'deleted.js'), 'const k = "sk-1234567890abcdefghijklmnop";');
+    fs.writeFileSync(path.join(repo, 'deleted.js'), `const k = "${makeOpenAIKey()}";`);
     fs.writeFileSync(path.join(repo, 'binary.bin'), Buffer.from([0, 0x73, 0x6b, 0x2d]));
     fs.writeFileSync(path.join(repo, 'oversized.js'), 'x'.repeat(1024 * 1024 + 1));
     assert.equal(run('git', ['add', '.'], repo).status, 0);
@@ -188,7 +204,7 @@ test('installed pre-commit hook blocks staged secrets', () => {
 
   try {
     assert.equal(run(process.execPath, [CLI_PATH, 'init'], repo).status, 0);
-    fs.writeFileSync(path.join(repo, 'secret.js'), 'const k = "sk-1234567890abcdefghijklmnop";');
+    fs.writeFileSync(path.join(repo, 'secret.js'), `const k = "${makeOpenAIKey()}";`);
     assert.equal(run('git', ['add', 'secret.js'], repo).status, 0);
 
     const result = run('git', [
@@ -223,7 +239,7 @@ test('install refuses to overwrite an existing hook', () => {
 
 test('terminal reports redact secret-like file names', () => {
   const repo = createTempRepo();
-  const secret = 'AKIAIOSFODNN7EXAMPLE';
+  const secret = makeAwsAccessKey();
   const secretPath = path.join(repo, `${secret}.js`);
 
   try {
